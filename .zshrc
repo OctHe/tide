@@ -21,8 +21,28 @@ setopt complete_in_word         # Allow completion from within a word/phrase
 setopt prompt_subst             # Make PROMPT works right
 
 # Alias
-common_alias=~/.config/bash/aliases.sh
-test -s ${common_alias} && source ${common_alias}
+alias ice='/usr/bin/git --git-dir=$HOME/.ice/ --work-tree=$HOME'
+
+# ls
+alias l='ls --color=always -lh'
+alias ls='ls --color=always'
+alias ll='ls --color=always -alh'
+
+# Git
+alias gst='git status'
+alias ga='git add'
+alias gc='git commit'
+alias gco='git checkout'
+alias gd='git diff'
+alias gp='git push'
+alias gpl='git pull'
+
+# Grep
+alias rgrep='grep --color=always --exclude-dir=.git -arn'
+
+if command -v nvim > /dev/null 2>&1; then
+    alias nvimini='NVIM_APPNAME=nvimini nvim'
+fi
 
 # Autoload functions
 autoload -U compinit && compinit	# Completion initalization
