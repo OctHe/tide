@@ -29,18 +29,6 @@
 # Git
 !.gitignore
 
-# rg
-!.ignore
-!.rgignore
-
-# Vim
-!/.vim/
-!/.vim/**
-/.vim/pack/**
-/.vim/.netrwhist
-# Plugin manager: vim-plug
-/.vim/autoload/plug.vim
-
 # Neovim
 !/.config/nvim/
 !/.config/nvim/**
