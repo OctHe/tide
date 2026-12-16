@@ -1,0 +1,6 @@
+# Example desktop entry.
+[Desktop Entry]
+Name=top
+Type=Application
+Exec=top
+Terminal=true

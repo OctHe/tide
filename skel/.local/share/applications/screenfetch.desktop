@@ -1,0 +1,10 @@
+# Wait for a key press, then exit, so the terminal does not close immediately.
+[Desktop Entry]
+Name=screenfetch
+Comment=Display system information in a terminal
+Type=Application
+Exec=/bin/bash -c "screenfetch; echo; read -n 1 -s -r -p 'Press any key to exit...'"
+Terminal=true
+Icon=utilities-terminal
+Categories=System;
+Keywords=system;info;fetch;

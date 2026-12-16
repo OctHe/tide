@@ -1,0 +1,214 @@
+" Simple and lighweight vim run command file. It only contains one file.
+" Author: OctHe
+" Copyright (C)
+"
+" =====================================================================
+" Use Vim settings, rather than Vi settings (much better!).
+" This must be first, because it changes other options as a side effect.
+if &compatible
+  set nocompatible
+endif
+
+" Enable file type detection.
+filetype plugin on
+" Enable automatic indentation.
+filetype indent on
+
+" Try to install minpac
+let s:minpac_dir = expand('~/.vim/pack/minpac/opt/minpac')
+if !(s:minpac_dir->isdirectory())
+  execute '!git clone --depth=1 https://github.com/k-takata/minpac.git' s:minpac_dir
+  packadd minpac
+endif
+
+function! PackInit() abort
+  packadd minpac
+
+  call minpac#init()
+  call minpac#add('k-takata/minpac', {'type': 'opt'})
+
+  " Additional plugins here.
+
+  " vim-fugitive: Provide common git options (diff, status, add, commit, etc)
+  call minpac#add('tpope/vim-fugitive')
+  " Archived: Replace it with vim-sandwich
+  " call minpac#add('tpope/vim-surround')
+  " Archived: Replace it with tcomment_vim since it supports complex functions
+  " call minpac#add('tpope/vim-commentary')
+  " Pairs of key mapping
+  call minpac#add('tpope/vim-unimpaired')
+  " Change variants of a word at once
+  call minpac#add('tpope/vim-abolish')
+  " Async runner.
+  call minpac#add('tpope/vim-dispatch')
+  call minpac#add('tpope/vim-repeat')
+  call minpac#add('tpope/vim-vinegar')
+  " Automatically shiftwidth and expandtab
+  call minpac#add('tpope/vim-sleuth')
+  " Run Shell commands in vim commandline.
+  call minpac#add('tpope/vim-eunuch')
+  " Auto save session
+  call minpac#add('tpope/vim-obsession')
+  call minpac#add('tpope/vim-endwise')
+  " speeddating: Use <c-a>/<c-x> to increment/decrement datas and times
+  call minpac#add('tpope/vim-speeddating')
+
+  " starsearch: Enhanced star keymapping. Avoid jumping to next
+  call minpac#add('vim-scripts/star-search')
+  call minpac#add('vim-scripts/DrawIt')
+  call minpac#add('vim-scripts/YankRing.vim')
+  " Archived: Disable it since it has dely when restore the layout
+  " call minpac#add('vim-scripts/ZoomWin', {'type': 'opt'})
+  " Archived: 
+  " call minpac#add('vim-scripts/AutoComplPop')
+  " call minpac#add('vim-scripts/a.vim')
+  " call minpac#add('vim-scripts/CCTree')
+  " call minpac#add('vim-scripts/Gundo')
+
+  call minpac#add('tomtom/tcomment_vim')
+
+  " vim-tmux-navigator. Tmux also uses the same plugin
+  call minpac#add('christoomey/vim-tmux-navigator')
+
+  " Completor plugin
+  call minpac#add('ervandew/supertab')
+
+  call minpac#add('ludovicchabant/vim-gutentags')
+
+  " surround-like plugin
+  call minpac#add('machakann/vim-sandwich')
+
+  call minpac#add('sjl/gundo.vim')
+
+  " Archived: Replace auto-pairs with delimitMate
+  " call minpac#add('jiangmiao/auto-pairs')
+
+  " Automatic closing of quotes, parenthesis, brackets,
+  call minpac#add('Raimondi/delimitMate')
+
+  call minpac#add('mileszs/ack.vim')
+
+  " This fork fix the fold issue
+  call minpac#add('timsu92/vim-easymotion')
+
+  " Align text
+  call minpac#add('godlygeek/tabular')
+
+  if has('python3')
+    call minpac#add('Yggdroot/LeaderF', {'do': 'packloadall! | LeaderfInstallCExtension'})
+  else
+    call minpac#add('ctrlpvim/ctrlp.vim')
+  endif
+
+  call minpac#add('airblade/vim-gitgutter')
+
+  " It does not support virtualtext in vim
+  call minpac#add('neomake/neomake')
+
+  call minpac#add('sbdchd/neoformat')
+
+  " Replace autoformat with neoformat since it lacks vim doc. Disable it by default
+  if has('python3')
+    call minpac#add('vim-autoformat/vim-autoformat', {'type': 'opt'})
+  endif
+
+  call minpac#add('vim-airline/vim-airline')
+
+  call minpac#add('rafi/awesome-vim-colorschemes')
+
+endfunction
+
+" ================ Plugin configuration ================
+" ---------------- Navigator ----------------
+" Zoom / Restore window with resize
+function! s:ZoomToggle() abort
+    if exists('t:zoomed') && t:zoomed
+        execute t:zoom_winrestcmd
+        let t:zoomed = 0
+    else
+        let t:zoom_winrestcmd = winrestcmd()
+        resize
+        vertical resize
+        let t:zoomed = 1
+    endif
+endfunction
+command! ZoomToggle call s:ZoomToggle()
+nnoremap <silent> <Leader>z :ZoomToggle<CR>
+
+let g:yankring_history_dir = '$HOME/.cache/'
+
+" ---------------- Tag and Linter ----------------
+" Only force pylint when it is installed: an explicitly enabled maker whose
+" executable is missing makes neomake throw on every run. When pylint is
+" absent, fall back to neomake's auto-detected makers (flake8 here).
+if executable('pylint')
+  let g:neomake_python_enabled_makers = ['pylint']
+endif
+
+try
+  " When writing a buffer, and on normal mode changes (after 750ms).
+  call neomake#configure#automake('nw', 750)
+catch
+  echo "An error occurred for neomake"
+endtry
+
+let g:neoformat_enabled_python = ['isort']
+
+" ---------------- Completor ----------------
+let g:delimitMate_balance_matchpairs = 1
+
+" ---------------- VCS ----------------
+
+" ---------------- Viewer ----------------
+
+let g:airline#extensions#tabline#enabled = 1        " Enhanced tabline
+let g:airline#extensions#tabline#buffer_nr_show = 1 " Show buffer number
+
+
+" ================ Command ================
+" Define user commands for updating/cleaning the plugins.
+" Each of them calls PackInit() to load minpac and register
+" the information of plugins, then performs the task.
+" -bar lets `:PackUpdate | echo 'ok'` work; without it the bar is an argument.
+command! -bar PackUpdate call PackInit() | call minpac#update()
+command! -bar PackClean  call PackInit() | call minpac#clean()
+command! -bar PackStatus call PackInit() | call minpac#status()
+
+" ================ Options ================
+syntax enable                          " This enables Vim's syntax-related features.
+
+set hlsearch                           " Highlight the search results
+set incsearch                          " Show the pattern while typing
+
+set expandtab                          " Expand tag to space
+set tabstop=4                          " One tab includes four spaces
+set shiftwidth=4                       " The width of '<' and '>'
+set backspace=indent,eol,start         " Allow backspacing over everything in insert mode.
+
+set hidden                             " Hide unsaved buffer
+set autoindent                         " Copy the indent of the previous line; `filetype indent on` does the rest.
+set modeline                           " Modeline is the last comment line if vim is the editor. Use `help modeline` for detail.
+set ruler                              " show the cursor position
+set wildmenu                           " display completion matches in a status line
+set number                             " Show line number
+set mouse=a                            " Enable mouse in all mode
+set scrolloff=5                        " Show a few lines around the cursor
+set fileencodings=utf-8,gb18030,latin1
+
+set shell=/bin/bash                    " Use bash in vim to avoid tmp file error when use grep/ack.vim
+
+set background=dark
+
+set colorcolumn=81
+
+set termguicolors                      " Use 24-bit colors (needs a truecolor terminal).
+
+try
+  " Colorscheme may use plugin
+  colorscheme iceberg
+catch
+  " Builtin colorscheme
+  colorscheme desert
+endtry
+
+" vim: set sw=2 sts=2 et fdm=marker:
