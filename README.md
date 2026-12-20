@@ -53,6 +53,12 @@ The installed script reads the files owned by the `tide` RPM from
 `.emacs`, and so on) are not copied over the user's files.  Matching files in
 `$HOME` are overwritten; save any local changes first.
 
+To change the login shell to Nushell, run:
+
+```bash
+sudo chsh -s /usr/bin/nu "$USER"
+```
+
 The init script also installs the `dsh` CLI (DeepSeek Harness) when it is not
 already available, using `npm install --global @deepseek-ai/dsh`.  It uses
 `sudo` if the npm global prefix is not writable by the current user.  Make sure
@@ -114,23 +120,40 @@ If the repository is already available, work from that checkout instead.
 ### 3. Build the RPM
 
 ```bash
-TOPDIR=$(mktemp -d)
-mkdir -p "$TOPDIR"/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS,tmp}
-rpmbuild -bb --build-in-place \
-    --define "_topdir $TOPDIR" \
-    --define "_tmppath $TOPDIR/tmp" \
-    tide.spec
+# --build-in-place builds from the current working tree, so uncommitted
+# changes are included in the package.
+rpmbuild -bb --build-in-place tide.spec
 ```
 
-The build runs `%check` to verify that every packaged file is present.  The
-binary RPM is written to `$TOPDIR/RPMS/noarch/`; the path is also printed as
-the last line of the `rpmbuild` output.
+This uses the default `~/rpmbuild` tree for the current user; `rpmbuild`
+creates the directories it needs.  The build runs `%check` to verify that
+every packaged file is present.  The binary RPM is written to
+`~/rpmbuild/RPMS/noarch/`; the path is also printed as the last line of the
+`rpmbuild` output.
 
 ## Install
 
 ```bash
-sudo dnf install "$TOPDIR"/RPMS/noarch/tide-*.rpm
+sudo dnf install ~/rpmbuild/RPMS/noarch/tide-*.rpm
 ```
+
+## Docker test environment
+
+The `Dockerfile` prepares a Fedora container with `rpm-build` and a `dev` user
+with passwordless sudo.  It does not build the package; the checkout is
+bind-mounted into the container so it can be built and installed inside:
+
+```bash
+sudo docker build -t fedora-tide .
+sudo docker run --rm -it -v "$PWD":/home/dev/tide:z fedora-tide
+```
+
+The `:z` volume option relabels the bind mount for SELinux; without it the
+container may be denied access to the checkout on Fedora.
+
+Inside the container, build and install the package with the commands from the
+`Build` and `Install` sections.  The package is written to `~/rpmbuild` inside
+the container.
 
 ## Postinstallation
 
