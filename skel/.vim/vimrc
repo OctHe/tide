@@ -145,6 +145,16 @@ if executable('pylint')
   let g:neomake_python_enabled_makers = ['pylint']
 endif
 
+" Use cpplint for C++ when it is installed.
+if executable('cpplint')
+  let g:neomake_cpp_enabled_makers = ['cpplint']
+endif
+
+" Use rpmlint for RPM spec files when it is installed.
+if executable('rpmlint')
+  let g:neomake_spec_enabled_makers = ['rpmlint']
+endif
+
 try
   " When writing a buffer, and on normal mode changes (after 750ms).
   call neomake#configure#automake('nw', 750)
@@ -152,7 +162,9 @@ catch
   echo "An error occurred for neomake"
 endtry
 
-let g:neoformat_enabled_python = ['isort']
+let g:neoformat_enabled_python = ['autopep8']
+let g:neoformat_enabled_c = ['astyle']
+let g:neoformat_enabled_cpp = ['astyle']
 
 " ---------------- Completor ----------------
 let g:delimitMate_balance_matchpairs = 1

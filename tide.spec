@@ -42,10 +42,18 @@ Requires:       ctags
 # Requires:       cscope
 Requires:       gdb
 
+# C/C++ formatter and linter
+Requires:       astyle
+# Used by the vim configuration for C++ when available; Fedora does not
+# package cpplint.
+Recommends:     cpplint
+# RPM spec linter used by the vim configuration.
+Requires:       rpmlint
+
 # Python suite
 Requires:       python3-pip
 Requires:       pylint
-Requires:       python3-isort
+Requires:       python3-autopep8
 
 # Numerical computation
 Requires:       octave

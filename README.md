@@ -27,8 +27,10 @@ terminal does not close immediately.
 
 The package requires the tools from the former blueprint: evolution, Nushell,
 vifm, ack, vim-enhanced, screenfetch, tmux, cmake, make, global, ctags, gdb,
-python3-pip, pylint, python3-isort, octave, octave-communications,
-octave-signal, and info.
+astyle, rpmlint, python3-pip, pylint, python3-autopep8, octave,
+octave-communications, octave-signal, and info.  cpplint is not packaged in
+Fedora; the vim configuration enables it when it is installed, and the package
+recommends it when it is available.
 
 The `%post` script sets `SHELL=/usr/bin/nu` in `/etc/default/useradd` with
 `useradd -D`, matching the old blueprint's useradd configuration.  The other
