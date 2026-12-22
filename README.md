@@ -28,69 +28,7 @@ terminal does not close immediately.
 The package requires the tools from the former blueprint: evolution, Nushell,
 vifm, ack, vim-enhanced, screenfetch, tmux, cmake, make, global, ctags, gdb,
 astyle, rpmlint, python3-pip, pylint, python3-autopep8, octave,
-octave-communications, octave-signal, and info.  cpplint is not packaged in
-Fedora; the vim configuration enables it when it is installed, and the package
-recommends it when it is available.
-
-The `%post` script sets `SHELL=/usr/bin/nu` in `/etc/default/useradd` with
-`useradd -D`, matching the old blueprint's useradd configuration.  The other
-values in that file are Fedora's defaults and are left alone.  This affects new
-users only.
-
-## Existing users
-
-The RPM writes only to `/etc/skel`.  `useradd` copies that directory when it
-creates a new user, so users that already exist when the RPM is installed,
-including the account that runs `dnf install`, are not changed.
-
-Existing users can copy the package's configuration into their own home
-directory with:
-
-```bash
-tide-init.sh
-```
-
-The installed script reads the files owned by the `tide` RPM from
-`/etc/skel`, so the distribution's own skel files (`.bashrc`, `.zshrc`,
-`.emacs`, and so on) are not copied over the user's files.  Matching files in
-`$HOME` are overwritten; save any local changes first.
-
-To change the login shell to Nushell, run:
-
-```bash
-sudo chsh -s /usr/bin/nu "$USER"
-```
-
-The init script also installs the `dsh` CLI (DeepSeek Harness) when it is not
-already available, using `npm install --global @deepseek-ai/dsh`.  It uses
-`sudo` if the npm global prefix is not writable by the current user.  Make sure
-the installed Node.js satisfies dsh's requirements; current releases require
-Node.js 24.9 or newer.
-
-## Development
-
-`skel/` is the repository copy of the configuration.  `collect.sh` gathers the
-current user's versions back into the repository:
-
-```bash
-./collect.sh            # $HOME -> skel/
-./collect.sh --dry-run  # show what would be copied
-```
-
-Missing files in `$HOME` are skipped.  `collect.sh` is a development helper and
-is not installed by the RPM.
-
-To apply the repository configuration to the current user's home directory, run
-the init script from the checkout:
-
-```bash
-./bin/tide-init.sh
-```
-
-When run from the repository, the script uses `skel/`.  The copy
-installed by the RPM instead uses the package-owned files in `/etc/skel`.
-
-To test the `/etc/skel` installation, rebuild and reinstall the RPM.
+octave-communications, octave-signal, and info.
 
 ## Build
 
@@ -139,6 +77,62 @@ every packaged file is present.  The binary RPM is written to
 sudo dnf install ~/rpmbuild/RPMS/noarch/tide-*.rpm
 ```
 
+## Deploy
+
+The RPM does not write into existing users' home directories.  `useradd`
+copies `/etc/skel` when it creates a new user, so users that already exist when
+the RPM is installed, including the account that runs `dnf install`, are not
+changed.
+
+Existing users can copy the package's configuration into their own home
+directory with:
+
+```bash
+tide-init.sh
+```
+
+The installed script reads the files owned by the `tide` RPM from
+`/etc/skel`, so the distribution's own skel files (`.bashrc`, `.zshrc`,
+`.emacs`, and so on) are not copied over the user's files.  Matching files in
+`$HOME` are reported and left untouched; remove them first to replace them.
+
+To change the login shell to Nushell, run:
+
+```bash
+sudo chsh -s /usr/bin/nu "$USER"
+```
+
+Before uninstalling the `tide` package, change the login shell back to bash.
+Removing `tide` can also remove Nushell, which would leave `/usr/bin/nu` as a
+missing login shell:
+
+```bash
+sudo chsh -s /bin/bash "$USER"
+```
+
+## Development
+
+`skel/` is the repository copy of the configuration.  `collect.sh` gathers the
+current user's versions back into the repository:
+
+```bash
+./collect.sh            # $HOME -> skel/
+./collect.sh --dry-run  # show what would be copied
+```
+
+Missing files in `$HOME` are skipped.  `collect.sh` is a development helper and
+is not installed by the RPM.
+
+To apply the configuration in `/etc/skel` to the current user's home directory,
+run the init script:
+
+```bash
+tide-init.sh
+```
+
+To test changes to the `/etc/skel` configuration, rebuild and reinstall the RPM.
+
+
 ## Docker test environment
 
 The `Dockerfile` prepares a Fedora container with `rpm-build` and a `dev` user
@@ -156,16 +150,6 @@ container may be denied access to the checkout on Fedora.
 Inside the container, build and install the package with the commands from the
 `Build` and `Install` sections.  The package is written to `~/rpmbuild` inside
 the container.
-
-## Postinstallation
-
-After installation, install packages that dnf does not contain with flatpak.
-For example:
-
-```bash
-flatpak remote-modify --enable flathub
-flatpak install flathub md.obsidian.Obsidian
-```
 
 ## TODO
 
