@@ -14,6 +14,8 @@ BuildArch:      noarch
 
 # GNOME mail client
 Requires:       evolution
+# Terminal mail client
+Requires:       mutt
 
 # Shell
 Requires:       nushell
@@ -39,6 +41,10 @@ Requires:       ctags
 # Archived: C function caller search.
 # Requires:       cscope
 Requires:       gdb
+# Perl package manager
+Requires:       perl-App-cpanminus
+# Graph visualization
+Requires:       graphviz
 
 # C/C++ formatter and linter
 Requires:       astyle

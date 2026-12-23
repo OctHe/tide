@@ -25,11 +25,6 @@ script into `/usr/bin`:
 `screenfetch.desktop` runs screenfetch and then waits for a key press, so the
 terminal does not close immediately.
 
-The package requires the tools from the former blueprint: evolution, Nushell,
-vifm, ack, vim-enhanced, screenfetch, tmux, cmake, make, global, ctags, gdb,
-astyle, rpmlint, python3-pip, pylint, python3-autopep8, octave,
-octave-communications, octave-signal, and info.
-
 ## Build
 
 The package is built from the checkout on a Fedora system.  The RPM is built in
