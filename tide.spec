@@ -36,6 +36,7 @@ Requires:       tmux
 # Development suite
 Requires:       cmake
 Requires:       make
+Requires:       git
 Requires:       global
 Requires:       ctags
 # Archived: C function caller search.
@@ -56,7 +57,13 @@ Requires:       python3-pip
 Requires:       pylint
 Requires:       python3-autopep8
 
+# Node.js
+Requires:       nodejs
+Requires:       pnpm
+
 # Numerical computation
+# octave requires openh264, which is not in Fedora's main mirrors but in Cisco's
+# fedora-cisco-openh264 repo. The Cisco's repo is unstable on some networks.
 Requires:       octave
 Requires:       octave-communications
 Requires:       octave-signal

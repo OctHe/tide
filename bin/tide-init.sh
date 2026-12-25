@@ -29,7 +29,7 @@ deploy_config() {
   done
 }
 
-npm_install() {
+pnpm_install() {
   local package=$1
   local command=$2
 
@@ -37,12 +37,12 @@ npm_install() {
     return
   fi
 
-  if ! command -v npm >/dev/null 2>&1; then
-    printf 'warning: npm not found; skipping %s installation\n' "$package" >&2
+  if ! command -v pnpm >/dev/null 2>&1; then
+    printf 'warning: pnpm not found; skipping %s installation\n' "$package" >&2
     return
   fi
 
-  npm install --global --prefix ~/.local "$package"
+  pnpm add --global --global-bin-dir "$HOME/.local/bin" "$package"
 }
 
 install_obsidian() {
@@ -60,6 +60,6 @@ install_obsidian() {
 }
 
 deploy_config
-npm_install @deepseek-ai/dsh dsh
-npm_install cpplint cpplint
+pnpm_install @deepseek-ai/dsh dsh
+pnpm_install cpplint cpplint
 install_obsidian
